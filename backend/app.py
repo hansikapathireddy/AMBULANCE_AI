@@ -8,6 +8,7 @@ from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from pathlib import Path
 import sys
+import os
 
 from database import init_db, get_db_connection
 
@@ -34,7 +35,11 @@ app = Flask(
     static_folder="../frontend/static"
 )
 
-app.secret_key = "ambulance_ai_development_secret_key"
+# Secure secret key from environment variable
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "local-demo-key"
+)
 
 init_db()
 
@@ -180,8 +185,6 @@ def user_profile():
 
     connection = get_db_connection()
 
-    # GET PROFILE DETAILS
-
     if request.method == "GET":
 
         user = connection.execute(
@@ -202,8 +205,6 @@ def user_profile():
             }), 404
 
         return jsonify(dict(user))
-
-    # UPDATE PROFILE DETAILS
 
     data = request.get_json() or {}
 
@@ -845,4 +846,8 @@ def demand_prediction():
 
 if __name__ == "__main__":
 
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )
