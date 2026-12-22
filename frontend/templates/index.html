@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ambulance AI Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            🚑 AMBULANCE AI
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <button class="active"
+                onclick="showSection('dashboardSection', this)">
+                🏠 Dashboard
+            </button>
+
+            <button onclick="showSection('ambulanceSection', this)">
+                🚑 Ambulance Management
+            </button>
+
+            <button onclick="showSection('emergencySection', this)">
+                🚨 Emergency Requests
+            </button>
+
+            <button onclick="showSection('historySection', this)">
+                📋 Assignment History
+            </button>
+
+            <button onclick="showSection('predictionSection', this)">
+                🤖 AI Demand Prediction
+            </button>
+
+        </nav>
+
+        <h4 class="sidebar-history-title">
+            Recent History
+        </h4>
+
+        <div class="history-list" id="recentHistoryList">
+            <p style="padding:10px; color:#94a3b8; font-size:13px;">
+                Loading history...
+            </p>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <a href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN LAYOUT -->
+
+    <div class="main-layout">
+
+        <header>
+
+            <h1>🚑 AMBULANCE AI</h1>
+
+            <p>
+                Emergency Demand Prediction & Smart Ambulance Positioning
+            </p>
+
+        </header>
+
+
+        <!-- USER BAR -->
+
+        <div class="user-bar">
+
+            <span>
+                Welcome, {{ session.get('user_name', 'User') }}!
+            </span>
+
+            <a href="#"
+               onclick="showSection('profileSection', null); return false;"
+               style="text-decoration:none; font-weight:bold; color:#087F8C;">
+
+                👤 My Profile
+
+            </a>
+
+        </div>
+
+
+        <main class="container">
+
+
+            <!-- DASHBOARD -->
+
+            <section id="dashboardSection" class="page-section active">
+
+                <h2>Dashboard Overview</h2>
+
+                <div class="dashboard-cards">
+
+                    <div class="stat-card">
+                        <h2 id="total">0</h2>
+                        <p>Total Ambulances</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h2 id="available">0</h2>
+                        <p>Available</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h2 id="busy">0</h2>
+                        <p>Busy</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h2 id="maintenance">0</h2>
+                        <p>Maintenance</p>
+                    </div>
+
+                </div>
+
+                <div class="history-details">
+
+                    <h2>Welcome to Ambulance AI</h2>
+
+                    <p>
+                        Monitor ambulance availability, manage emergency
+                        requests and view previous ambulance assignments.
+                    </p>
+
+                    <p style="margin-top:15px;">
+                        Select a section from the sidebar to continue.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- AMBULANCE MANAGEMENT -->
+
+            <section id="ambulanceSection" class="page-section">
+
+                <h2>🚑 Ambulance Management</h2>
+
+                <h3>Register New Ambulance</h3>
+
+                <form id="ambulanceForm">
+
+                    <input type="text" id="vehicle_number"
+                        placeholder="Vehicle Number" required>
+
+                    <input type="text" id="driver_name"
+                        placeholder="Driver Name" required>
+
+                    <input type="text" id="zone"
+                        placeholder="Zone" required>
+
+                    <select id="status" required>
+                        <option value="Available">Available</option>
+                        <option value="Busy">Busy</option>
+                        <option value="Maintenance">Maintenance</option>
+                    </select>
+
+                    <button type="submit">
+                        Add Ambulance
+                    </button>
+
+                </form>
+
+                <p id="message"></p>
+
+                <h3>Registered Ambulances</h3>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Vehicle Number</th>
+                            <th>Driver Name</th>
+                            <th>Zone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ambulanceList"></tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- EMERGENCY REQUESTS -->
+
+            <section id="emergencySection" class="page-section">
+
+                <h2>🚨 Emergency Request Management</h2>
+
+                <h3>Register New Emergency Request</h3>
+
+                <form id="emergencyForm">
+
+                    <input type="text" id="patient_name"
+                        placeholder="Patient Name" required>
+
+                    <input type="text" id="emergency_zone"
+                        placeholder="Emergency Location / Zone" required>
+
+                    <select id="emergency_type" required>
+                        <option value="">Select Emergency Type</option>
+                        <option value="Accident">Accident</option>
+                        <option value="Medical Emergency">Medical Emergency</option>
+                        <option value="Heart Related">Heart Related</option>
+                        <option value="Fire Emergency">Fire Emergency</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <select id="priority" required>
+                        <option value="">Select Priority</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+
+                    <button type="submit">
+                        Add Emergency Request
+                    </button>
+
+                </form>
+
+                <p id="emergencyMessage"></p>
+
+                <h3>Emergency Requests List</h3>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Name</th>
+                            <th>Zone</th>
+                            <th>Emergency Type</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="emergencyList"></tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ASSIGNMENT HISTORY -->
+
+            <section id="historySection" class="page-section">
+
+                <h2>📋 Ambulance Assignment History</h2>
+
+                <p>
+                    View previous demo ambulance assignments and
+                    their emergency request details.
+                </p>
+
+                <button type="button"
+                    onclick="loadAssignmentHistory()">
+                    🔄 Refresh History
+                </button>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Patient Name</th>
+                            <th>Zone</th>
+                            <th>Emergency Type</th>
+                            <th>Priority</th>
+                            <th>Ambulance Number</th>
+                            <th>Driver Name</th>
+                            <th>Status</th>
+                            <th>Assigned At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="assignmentHistoryList">
+
+                        <tr>
+                            <td colspan="9">
+                                Loading assignment history...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+                <div id="selectedHistoryDetails"
+                     class="history-details"
+                     style="display:none;">
+                </div>
+
+            </section>
+
+
+            <!-- AI DEMAND PREDICTION -->
+
+            <section id="predictionSection" class="page-section">
+
+                <h2>🤖 AI Emergency Demand Prediction</h2>
+
+                <div class="history-details">
+
+                    <h3>Predict Zone-wise Emergency Demand</h3>
+
+                    <p style="margin:12px 0;">
+                        Select zone, hour and day type to generate
+                        a sample ML demand prediction.
+                    </p>
+
+                    <form id="predictionForm">
+
+                        <label for="predictionZone">
+                            Select Zone
+                        </label>
+
+                        <select id="predictionZone" required>
+
+                            <option value="all">All Zones</option>
+                            <option value="Zone A">Zone A</option>
+                            <option value="Zone B">Zone B</option>
+                            <option value="Zone C">Zone C</option>
+                            <option value="Zone D">Zone D</option>
+
+                        </select>
+
+                        <label for="predictionHour">
+                            Select Hour
+                        </label>
+
+                        <select id="predictionHour" required>
+
+                            {% for hour in range(24) %}
+                            <option value="{{ hour }}"
+                                {% if hour == 18 %}selected{% endif %}>
+                                {{ "%02d"|format(hour) }}:00
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <label for="predictionWeekend">
+                            Day Type
+                        </label>
+
+                        <select id="predictionWeekend" required>
+
+                            <option value="0">Weekday</option>
+                            <option value="1">Weekend</option>
+
+                        </select>
+
+                        <button type="submit">
+                            🔮 Predict Demand
+                        </button>
+
+                    </form>
+
+                    <p id="predictionMessage"></p>
+
+                </div>
+
+
+                <!-- PREDICTION RESULTS -->
+
+                <div id="predictionResults"
+                     class="dashboard-cards"
+                     style="margin-top:25px;">
+
+                </div>
+
+
+                <!-- AI DEMAND PREDICTION BAR CHART -->
+
+                <div class="history-details"
+                     style="margin-top:25px;">
+
+                    <h3>📊 Zone-wise Demand Analysis</h3>
+
+                    <p style="margin:12px 0;">
+                        Comparison of predicted emergency demand across zones.
+                    </p>
+
+                    <div id="demandChart"
+                         style="
+                            width:100%;
+                            min-height:300px;
+                            margin-top:20px;
+                         ">
+
+                        <p style="color:#64748b;">
+                            Generate a prediction to view the chart.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DISCLAIMER -->
+
+                <p style="
+                    margin-top:20px;
+                    color:#64748b;
+                    font-size:13px;
+                ">
+
+                    Note: Predictions use synthetic sample data for
+                    academic demonstration only. They are not real
+                    emergency forecasts.
+
+                </p>
+
+            </section>
+
+
+            <!-- MY PROFILE -->
+
+            <section id="profileSection" class="page-section">
+
+                <h2>👤 My Profile</h2>
+
+                <div class="history-details">
+
+                    <div style="text-align:center; margin-bottom:25px;">
+
+                        <div style="
+                            width:100px;
+                            height:100px;
+                            border-radius:50%;
+                            background:linear-gradient(135deg,#087F8C,#536DFE);
+                            color:white;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            font-size:45px;
+                            margin:auto;
+                        ">
+                            👤
+                        </div>
+
+                        <h2 style="margin-top:15px;"
+                            id="profileHeading">
+                            My Account
+                        </h2>
+
+                        <p>Ambulance AI User Profile</p>
+
+                    </div>
+
+                    <form id="profileForm">
+
+                        <label for="profileName">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="profileName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+
+                        <label for="profileEmail">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="profileEmail"
+                            placeholder="Enter your email"
+                            required
+                        >
+
+                        <button type="submit">
+                            💾 Save Profile
+                        </button>
+
+                    </form>
+
+                    <p id="profileMessage"></p>
+
+                </div>
+
+            </section>
+
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
